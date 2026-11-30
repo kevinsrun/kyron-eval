@@ -18,11 +18,15 @@ def verify(root):
     assert not (root / "integrations").exists()
     assert not (root / ".datasets").exists()
     assert not (root / "artifacts").exists()
-    from kyron_eval.hosted import create_hosted_app
-
-    app = create_hosted_app(root)
-    assert len(app.state.store.list()["runs"]) == manifest["archived_runs"]
-    assert not app.state.store.list()["artifact_errors"]
+    # Local Vercel builds install Linux-targeted binary dependencies. Keep this
+    # hook standard-library-only so it also runs on macOS. Runtime/schema checks
+    # are exercised by TestClient, Playwright and deployed smoke tests.
+    runs = list((archive / "runs").glob("run-*.json"))
+    assert len(runs) == manifest["archived_runs"]
+    for path in runs:
+        run = json.loads(path.read_text())
+        assert run["synthetic"] is True and run["id"] == path.stem
+        assert run["results"] and all(result["trace"]["events"] for result in run["results"])
     print(
         f"Audited hosted bundle: {manifest['archived_runs']} runs, 4 original human labels; "
         "no local services required"

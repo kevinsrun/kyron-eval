@@ -51,6 +51,8 @@ def test_hosted_pages_render_without_local_services(client, path):
 def test_archives_labels_and_provenance_are_byte_exact(bundle, client):
     manifest = client.get("/api/hosted/manifest").json()
     assert manifest["archived_runs"] == 87 and manifest["manual_labels"] == 4
+    catalog = client.get("/api/runs").json()
+    assert len(catalog["runs"]) == 87 and not catalog["artifact_errors"]
     source_root = Path(__file__).resolve().parents[1]
     for entry in manifest["files"]:
         raw = (bundle / "hosted_artifacts" / entry["path"]).read_bytes()
