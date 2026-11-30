@@ -1,0 +1,20 @@
+Vercel CLI 59.19.0 (Node.js 26.11.1)
+Using Python 3.12 from .python-version
+Using uv 0.12.19 (Homebrew 2026-09-24 aarch64-apple-darwin)
+Creating virtual environment at "/private/tmp/kyron-vercel-final/.vercel/python/.venv"...
+Installing required dependencies from uv.lock...
+Running "python scripts/verify_hosted_bundle.py"
+Audited hosted bundle: 87 runs, 4 original human labels; no local services required
+{
+  "status": "ok",
+  "outputDir": "/private/tmp/kyron-vercel-final/.vercel/output",
+  "outputDirRelative": ".vercel/output",
+  "target": "production",
+  "message": "Build completed successfully.",
+  "next": [
+    {
+      "command": "vercel deploy --scope kevinsruns-projects",
+      "when": "Deploy the build output"
+    }
+  ]
+}

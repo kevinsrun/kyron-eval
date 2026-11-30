@@ -1,0 +1,72 @@
+{
+  "production_url": "https://kyron-eval.vercel.app",
+  "verified_initial_deployment": "dpl_5XyQjMoiNbgDPXRU2GCbqv77rBjE",
+  "application_source_commit": "1f6b7e80c2f3519afcb92662b6f96bff1f15e9b3",
+  "status": "READY",
+  "target": "production",
+  "plan": "hobby",
+  "protection": "Vercel Authentication, all deployments",
+  "anonymous_access": "Rejected; authentication redirect observed",
+  "regressions": {
+    "passed": 299,
+    "skipped": 11,
+    "failed": 0
+  },
+  "playwright": {
+    "local": {
+      "stats": {
+        "startTime": "2026-11-30T15:58:52.180Z",
+        "duration": 7649.748,
+        "expected": 5,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "raw_report_sha256": "3f5207aac0ac5f3ffa73dbf8fd1b00967b13439d138026b50499bd539d2405bd"
+    },
+    "production": {
+      "stats": {
+        "startTime": "2026-11-30T18:57:21.809Z",
+        "duration": 8528.968,
+        "expected": 5,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "raw_report_sha256": "52365b7fb4ae28b8224894cc72266c2c7e210e32f85da47eb9aa9c83b2eb6239"
+    }
+  },
+  "local_ports_listening_during_remote_checks": {
+    "8000": false,
+    "8003": false,
+    "8006": false,
+    "9310": false,
+    "9325": false,
+    "9326": false
+  },
+  "browser": {
+    "checks": [
+      {
+        "path": "/",
+        "status": 200,
+        "horizontalOverflow": false
+      },
+      {
+        "path": "/runs/run-20261122T194255-ef3723e993?scenario=booking-phantom",
+        "status": 200,
+        "horizontalOverflow": false
+      }
+    ],
+    "pageErrors": []
+  },
+  "billing_changes": false,
+  "external_patient_or_provider_records_used": false,
+  "limitations": [
+    "11 real local EHR integration tests skipped while that environment is stopped",
+    "Hosted new runs are response-only, not durable shared history",
+    "Live voice/EHR/model/email integrations are local-only",
+    "Original dirty worktree uv.lock retained outside canonical tested lock",
+    "Hobby quotas and short log retention apply"
+  ],
+  "final_release_note": "This evidence/documentation and authentication-test configuration commit is redeployed after capture; the final hosted manifest and deployment metadata identify that release SHA. Runtime source and archived evidence are unchanged."
+}

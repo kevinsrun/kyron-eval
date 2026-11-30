@@ -1,0 +1,11 @@
+{
+  "source_commit": "1f6b7e80c2f3519afcb92662b6f96bff1f15e9b3",
+  "runtime": "python3.12",
+  "mapped_files": 1703,
+  "mapped_bytes": 53752000,
+  "archive_files": 173,
+  "private_token_values_found": false,
+  "forbidden_paths_found": false,
+  "all_mapped_paths_within_isolated_upload": true,
+  "source_manifest_sha256": "985c4e07298b66b5416ce2ffa8567339bdb6599ddf8fc1e2fc3751be8b23f8ab"
+}

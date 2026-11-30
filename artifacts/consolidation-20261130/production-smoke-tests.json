@@ -1,0 +1,46 @@
+[
+  {
+    "path": "/",
+    "status": 200,
+    "bytes": 27726
+  },
+  {
+    "path": "/runs/run-20261122T194255-ef3723e993?scenario=booking-phantom",
+    "status": 200,
+    "bytes": 33633
+  },
+  {
+    "path": "/triage-benchmarks",
+    "status": 200,
+    "bytes": 6677
+  },
+  {
+    "path": "/appointments",
+    "status": 200,
+    "bytes": 25693,
+    "appointment97": true
+  },
+  {
+    "path": "/api/runs",
+    "status": 200,
+    "bytes": 23891,
+    "runs": 87,
+    "artifact_errors": 0
+  },
+  {
+    "path": "/api/triage/cases",
+    "status": 200,
+    "bytes": 22377,
+    "records": 609
+  },
+  {
+    "path": "/api/calibration",
+    "status": 200,
+    "bytes": 10364
+  },
+  {
+    "path": "/architecture",
+    "status": 200,
+    "bytes": 13716
+  }
+]
