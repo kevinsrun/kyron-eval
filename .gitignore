@@ -10,3 +10,7 @@ artifacts/local/
 integrations/openemr/.local/
 
 .datasets/
+.vercel/
+node_modules/
+playwright-report/
+test-results/

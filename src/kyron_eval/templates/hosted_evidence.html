@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="eyebrow">ARCHIVED SYNTHETIC EVIDENCE · NO LIVE EHR CONNECTION</p>
+<h1>{{title}}</h1>
+{% if document %}<section class="panel"><pre style="white-space:pre-wrap;font-family:inherit;line-height:1.7">{{document}}</pre></section>{% endif %}
+{% if appointments %}<p>Observed November 22, 2026. These are historical records, not current availability. UTC timestamps represent the same instants as the Eastern times in the call.</p>
+{% for row in appointments %}<section class="panel"><h2>Appointment {{row.appointment_id}}</h2><p>{{row.slot.starts_at}} → {{row.slot.ends_at}} · UTC</p><p>Patient: {{row.patient_id}} · Clinician: Avery Brooks · Willow Creek Clinic · Synthetic Office Visit</p><p>Confirmation event: {{row.confirmation_event_id}}</p></section>{% endfor %}{% endif %}
+{% if evidence %}<section class="panel"><h2>Actual saved phone outcome</h2>{% for text in evidence.actual_final_speech %}<p>{{text}}</p>{% endfor %}<p>Source run: <code>{{evidence.run_id}}</code> · {{evidence.evidence_class}}</p><p>{{evidence.limitations}}</p><details><summary>Independent readback, provider acknowledgment, raw judgments and provenance</summary><pre>{{evidence|tojson(indent=2)}}</pre></details></section>{% endif %}
+{% endblock %}

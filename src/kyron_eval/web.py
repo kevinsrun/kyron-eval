@@ -2,6 +2,7 @@
 
 import json
 import os
+import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
@@ -44,14 +45,16 @@ class LabelRequest(Model):
     trace_sha256: str
 
 
-def voice_status():
+def voice_status(*, hosted=False):
     from importlib.metadata import PackageNotFoundError, version
 
     try:
         sdk_version = version("guava-sdk")
     except PackageNotFoundError:
         sdk_version = None
-    credentials = bool(os.environ.get("GUAVA_API_KEY") and os.environ.get("GUAVA_AGENT_NUMBER"))
+    credentials = not hosted and bool(
+        os.environ.get("GUAVA_API_KEY") and os.environ.get("GUAVA_AGENT_NUMBER")
+    )
     return {
         "sdk_installed": sdk_version is not None,
         "sdk_version": sdk_version,
@@ -86,15 +89,17 @@ def counts(results, variant):
     ]
 
 
-def create_app(artifact_root=None):
+def create_app(artifact_root=None, *, hosted=False):
     app = FastAPI(title="Kyron Eval · synthetic offline workbench", version="0.1.0")
     app.add_middleware(
-        TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "[::1]", "testserver"]
+        TrustedHostMiddleware,
+        allowed_hosts=["localhost", "127.0.0.1", "[::1]", "testserver"]
+        + (["*.vercel.app"] if hosted else []),
     )
     app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
     templates = Jinja2Templates(directory=ROOT / "templates")
     app.state.templates = templates
-    templates.env.globals.update(digest=digest, trace_hash=trace_hash, counts=counts)
+    templates.env.globals.update(digest=digest, trace_hash=trace_hash, counts=counts, hosted=hosted)
     store = Store(artifact_root)
     app.state.store = store
 
@@ -106,12 +111,23 @@ def create_app(artifact_root=None):
 
     @app.get("/health")
     def health():
-        return {"status": "ok", "mode": "synthetic-offline"}
+        return {
+            "status": "ok",
+            "mode": "hosted-archive-and-mock" if hosted else "synthetic-offline",
+        }
 
     @app.get("/", response_class=HTMLResponse)
     def home(request: Request):
         catalog = load_scenarios()
-        integration = configuration_status()
+        integration = (
+            configuration_status()
+            if not hosted
+            else {
+                "openemr_configured": False,
+                "fhir_configured": False,
+                "openemr_writes_authorized": False,
+            }
+        )
         if integration["openemr_configured"]:
             from kyron_eval.openemr_scenarios import cancellation_scenario
 
@@ -123,14 +139,14 @@ def create_app(artifact_root=None):
                 **store.list(),
                 "scenarios": catalog,
                 "integration": integration,
-                "model": model_status(),
-                "voice": voice_status(),
+                "model": model_status() if not hosted else {"configured": False},
+                "voice": voice_status(hosted=hosted),
             },
         )
 
     @app.get("/api/voice/status")
     def api_voice_status():
-        return voice_status()
+        return voice_status(hosted=hosted)
 
     @app.get("/scenarios", response_class=HTMLResponse)
     def scenarios_page(request: Request):
@@ -193,15 +209,29 @@ def create_app(artifact_root=None):
         provider = create_adapter("mock", scenario)
         try:
             return {
-                **configuration_status(),
+                **(
+                    configuration_status()
+                    if not hosted
+                    else {
+                        "default_adapter": "mock",
+                        "fhir_configured": False,
+                        "fhir_readonly": True,
+                        "fhir_token_configured": False,
+                        "synthetic_only": True,
+                        "openemr_configured": False,
+                        "openemr_writes_authorized": False,
+                    }
+                ),
                 "mock": provider.capabilities(),
-                "model": model_status(),
+                "model": model_status() if not hosted else {"configured": False},
             }
         finally:
             provider.close()
 
     @app.post("/api/ehr/probe")
     def ehr_probe(adapter: Literal["fhir", "openemr"] = "fhir"):
+        if hosted:
+            raise HTTPException(403, "External EHR connections are disabled in hosted mode")
         scenario = load_scenarios()[0]
         try:
             provider = create_adapter(adapter, scenario)
@@ -281,11 +311,33 @@ def create_app(artifact_root=None):
 
     @app.post("/api/runs", status_code=201)
     def execute(body: RunRequest):
+        if hosted:
+            if body.adapter != "mock" or set(body.variants) - {"A", "B"}:
+                raise HTTPException(
+                    403, "Hosted execution permits deterministic A/B with mock EHR only"
+                )
         if len(body.variants) != len(set(body.variants)):
             raise HTTPException(422, "Duplicate variants")
         if set(body.ehr_faults) - set(OPERATIONS):
             raise HTTPException(422, "Unknown EHR fault operation")
         try:
+            if hosted:
+                # Vercel instances do not share a writable filesystem. Return the
+                # actual execution in this response; never imply durable history.
+                with tempfile.TemporaryDirectory(prefix="kyron-hosted-") as directory:
+                    run = Store(directory).execute(
+                        body.variants,
+                        body.scenario_ids,
+                        adapter_name="mock",
+                        ehr_faults=body.ehr_faults,
+                    )
+                    run.configuration["hosted_execution"] = {
+                        "storage": "RESPONSE_ONLY",
+                        "external_services": False,
+                        "durable_history": False,
+                        "mode": "DETERMINISTIC_MOCK_EXECUTION",
+                    }
+                    return run
             return store.execute(
                 body.variants,
                 body.scenario_ids,
@@ -315,6 +367,8 @@ def create_app(artifact_root=None):
 
     @app.post("/api/runs/{run_id}/labels", status_code=201)
     def save_label(run_id: str, body: LabelRequest):
+        if hosted:
+            raise HTTPException(403, "Archived human labels are immutable; annotate locally")
         get_run(run_id)
         label = HumanLabel(**body.model_dump(), created_at=datetime.now(UTC))
         try:
@@ -325,7 +379,7 @@ def create_app(artifact_root=None):
 
     from kyron_eval.triage.web import register_benchmarks
 
-    register_benchmarks(app, templates, store.root)
+    register_benchmarks(app, templates, store.root, hosted=hosted)
     return app
 
 

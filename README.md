@@ -1,5 +1,9 @@
 # Kyron Eval
 
+Canonical branch: **`main`**. It contains all reviewed voice, triage/CARE-Bench, receptionist, booking-recovery and OpenEMR checkpoints by ancestry. See [repository audit](artifacts/consolidation-20261130/repository-audit.json) and [hosted architecture, interview sequence and local startup](docs/hosted-interview.md). Historical branches, submission artifacts and manual labels are retained.
+
+Deploy only an audited staging directory: `uv run python scripts/prepare_vercel.py /tmp/kyron-vercel-stage-UNIQUE`. The hosted app uses bundled archives and response-only deterministic mock evaluation; optional local EHR/voice remain separate. Never deploy the workstation checkout or private integration configuration.
+
 Latest post-deadline continuation: `codex/postdeadline-booking-recovery` corrects free-text request routing and natural spoken confirmations, preserving both failed phone traces. **293 tests pass** with isolated synthetic OpenEMR enabled. The frozen submission and PR #1 are unchanged. See [recovery findings and verification](docs/postdeadline-booking-recovery.md).
 
 Earlier separate continuation: `codex/booking-email` adds guarded operator-inventory booking, exact EHR readback, notification journals, incoming Guava PSTN alongside WebRTC, and a restrained three-panel SaaS UI. Natural yes/no confirmation is bound to the actual exact readback; the first overly rigid phone attempt was preserved and corrected. Connected Gmail dispatch requires the active authorized Codex bridge; standalone outbound SMTP remains separately configurable. See [current phone/booking recording guide](docs/booking-phone-recording.md). Earlier checkpoints below are historical.

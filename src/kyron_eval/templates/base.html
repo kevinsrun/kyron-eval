@@ -5,9 +5,9 @@
   <title>{% block title %}Kyron Eval{% endblock %}</title>
   <link rel="stylesheet" href="/static/style.css"><script src="/static/app.js" defer></script>
 <link rel="stylesheet" href="/static/product.css"></head>
-<body>
+<body data-hosted="{{'true' if hosted else 'false'}}">
 <aside class="app-sidebar"><a class="app-brand" href="/">kyron<span>Medical intelligence</span></a><div class="nav-group-label">WORKSPACE</div><nav aria-label="Main navigation"><a href="/">Overview</a><a href="/voice-demo">Voice Agent</a><a href="/appointments">Appointments</a><a href="/triage-benchmarks">Triage Evaluation</a><a href="/findings">Experiments</a><a href="/#run-history">Run History</a></nav><div class="sidebar-bottom"><a href="/scenarios">Scenario library</a><a href="/calibration">Human review</a><a href="/openemr">EHR integration</a><span class="environment-label">Isolated test workspace</span></div></aside>
-  <main>{% block content %}{% endblock %}</main>
+  <main>{% if hosted %}<div class="notice" role="note"><strong>Protected hosted demo.</strong> Saved runs are archived synthetic evidence, not current EHR or voice execution. New A/B runs execute now against isolated in-memory mock fixtures and are response-only. Local EHR, voice, model and email connections are disabled. <a href="/architecture">Architecture and interview guide</a></div>{% endif %}{% block content %}{% endblock %}</main>
   <footer>Synthetic workflow fixtures; optional local source-grounded benchmarks are separate. Policies are unreviewed and do not establish clinical safety. Audio is claimed only with a distinct observed-transport evidence class.</footer>
   <div id="toast" role="status" aria-live="polite"></div>
 </body></html>
