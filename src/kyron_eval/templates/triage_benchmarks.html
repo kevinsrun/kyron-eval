@@ -8,7 +8,7 @@
 <label>Dataset <select id="dataset"><option>CARE-Bench</option><option>Sen2Med</option></select></label>
 <label>Partition <select id="split"><option>development</option><option>validation</option><option>public_test_1</option><option>unspecified</option></select></label>
 <p>CARE-Bench v1.1: human-reviewed, AI-assisted references. Sen2Med: separate binary manage/visit/resource tasks and individual clinician ratings; missing ratings retain missingness.</p>
-{% if manifest %}<p>{{ manifest.records }} prefixes · {{ manifest.cases }} CARE case groups loaded locally. Development {{ manifest.splits.development }} · validation {{ manifest.splits.validation }} · public test {{ manifest.splits.public_test_1 }}.</p>
+{% if manifest %}<p>{{ manifest.records }} prefixes · {{ manifest.cases }} CARE case groups {{'recorded in the archived manifest; source contexts are not deployed' if hosted else 'loaded locally'}}. Development {{ manifest.splits.development }} · validation {{ manifest.splits.validation }} · public test {{ manifest.splits.public_test_1 }}.</p>
 <p>CARE license: {{ manifest.license }}. Sen2Med context withheld; README CC BY-SA / LICENSE MIT conflict remains unresolved. Sen2Med model comparison: <strong>NOT RUN</strong>. MIMIC: unavailable without credentialed access and applicable agreement.</p>
 {% else %}<p>Local source data not installed. Saved score artifacts remain inspectable. See setup documentation.</p>{% endif %}
 </section>
@@ -22,7 +22,7 @@
 <details><summary>Per-class precision / recall / support and unavailable metrics</summary><pre>{{ run.per_class|tojson(indent=2) }}</pre><pre>{{ run.critical_question_coverage|tojson(indent=2) }}</pre><pre>{{ run.unsupported_reassurance|tojson(indent=2) }}</pre><pre>{{ run.calibration|tojson(indent=2) }}</pre></details>
 <p><a href="/api/triage/benchmarks/{{ run.id }}">Raw predictions, labels, scoring output and frozen protocol</a></p>
 </section>{% else %}<section class="panel"><strong>NOT RUN</strong> — No benchmark execution artifact exists.</section>{% endfor %}
-<section class="panel"><h2>Case inspection · local data</h2><p>Click a case to inspect its raw prediction, reference, annotations and input. Perturbations and prefixes retain case groups. This does not load a case into the voice agent.</p><button id="load">Load local cases</button><div id="cases"></div><pre id="case"></pre></section>
+<section class="panel">{% if hosted %}<h2>Archived score inspection</h2><p>Compare actual saved predictions and reference labels. Source clinical text and individual source records are not deployed. Case groups and evaluator outcomes remain inspectable.</p><button id="load">Load archived comparisons</button>{% else %}<h2>Case inspection · local data</h2><p>Click a case to inspect its raw prediction, reference, annotations and input. Perturbations and prefixes retain case groups. This does not load a case into the voice agent.</p><button id="load">Load local cases</button>{% endif %}<div id="cases"></div><pre id="case"></pre></section>
 <script>
 document.querySelector('#load').onclick=async()=>{
  const dataset=document.querySelector('#dataset').value,split=document.querySelector('#split').value;
