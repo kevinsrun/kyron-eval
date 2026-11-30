@@ -13,6 +13,25 @@ from kyron_eval.voice.booking_email import ConfirmationEmail
 from kyron_eval.voice.receptionist import ReceptionistSession
 
 
+@pytest.fixture(autouse=True)
+def fixed_booking_clock(monkeypatch):
+    """Keep the November 24 synthetic offers future-dated on every test run.
+
+    Only this protocol test module and the booking module use the test clock.
+    Production continues to reject past offers using the real UTC clock.
+    """
+    import sys
+
+    class ProtocolClock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            value = cls(2026, 11, 22, 20, 0, tzinfo=UTC)
+            return value.astimezone(tz) if tz else value.replace(tzinfo=None)
+
+    monkeypatch.setattr("kyron_eval.voice.booking.datetime", ProtocolClock)
+    monkeypatch.setattr(sys.modules[__name__], "datetime", ProtocolClock)
+
+
 class Provider:
     def __init__(self, manifest):
         self.manifest = manifest

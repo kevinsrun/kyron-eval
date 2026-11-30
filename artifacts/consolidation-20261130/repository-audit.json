@@ -1,0 +1,100 @@
+{
+  "canonical_branch": "main",
+  "canonical_feature_base": "7da0d57468dcce48bd5c8f629e643035c0af1f53",
+  "branches": [
+    {
+      "branch": "codex/kyron-eval",
+      "sha": "78b7b849f6bdc92eaf166206c2a8af61f5d4a2d5",
+      "ancestor_of_recovery_tip": true
+    },
+    {
+      "branch": "codex/openemr-integration",
+      "sha": "40b8130b317c4b6d1168cb81869d16c86efc2d8b",
+      "ancestor_of_recovery_tip": true
+    },
+    {
+      "branch": "feature/guava-voice-integration",
+      "sha": "0f1714f6a763a384597637c063a7c0f3b31608f6",
+      "ancestor_of_recovery_tip": true
+    },
+    {
+      "branch": "codex/review-pr1-voice-safety",
+      "sha": "1b2f0d53543295d026b7a0a4489a133054e6f928",
+      "ancestor_of_recovery_tip": true
+    },
+    {
+      "branch": "codex/live-voice-demo",
+      "sha": "20fd7246cf2ef1e0cbeba93197f652d2425dd14e",
+      "ancestor_of_recovery_tip": true
+    },
+    {
+      "branch": "codex/receptionist-p0",
+      "sha": "79e4d2b80f85035118a2dfcbc031b74924be0011",
+      "ancestor_of_recovery_tip": true
+    },
+    {
+      "branch": "codex/booking-email",
+      "sha": "99c319cfdf88d4b76bff5158a78f56924ce7e921",
+      "ancestor_of_recovery_tip": true
+    },
+    {
+      "branch": "codex/postdeadline-booking-recovery",
+      "sha": "7da0d57468dcce48bd5c8f629e643035c0af1f53",
+      "ancestor_of_recovery_tip": true
+    }
+  ],
+  "merge_history": "Linear ancestry; zero merge commits, zero conflicts, no feature cherry-picks or dropped branch commits",
+  "previous_remote_default": "codex/openemr-integration",
+  "missing_remote_branch_explanation": "codex/live-voice-demo existed only as a local ref with no upstream; its content was already in later remote descendants. Original checkpoint pushed without rewriting it.",
+  "preserved_tracked_artifacts": 427,
+  "changed_historical_artifacts": [],
+  "frozen_zip_sha256": "31e585866ea046c71d61473a56d29f4ba1aaebcd930b771878a0d41799f355ea",
+  "worktrees": [
+    {
+      "name": "kyron-eval",
+      "branch": "feature/guava-voice-integration",
+      "dirty": "uv.lock retained unchanged"
+    },
+    {
+      "name": "kyron-eval-live-demo",
+      "branch": "codex/postdeadline-booking-recovery",
+      "dirty": false
+    },
+    {
+      "name": "kyron-eval-pr1-review",
+      "branch": "codex/review-pr1-voice-safety",
+      "dirty": false
+    },
+    {
+      "name": "kyron-eval-main",
+      "branch": "main",
+      "purpose": "Canonical consolidation/deployment; separate new worktree"
+    },
+    {
+      "name": "/private/tmp/kyron-pr1-original-0f1714f",
+      "status": "Pre-existing missing/prunable worktree metadata retained, not deleted"
+    }
+  ],
+  "uncommitted_work": {
+    "path": "kyron-eval/uv.lock",
+    "sha256": "a5559223c978e44b9a43c58592207e760e3e1b313a09e774706c04b7c9e6b9e2",
+    "private_patch_backup_sha256": "ac4b744afd66853a49a2e14fe628aa8bb8a860b037716c9f55f2e043746ccbe2",
+    "resolution": "Preserved in original worktree and private patch backup. Canonical keeps its existing tested frozen lock (websockets 15.0.1); original dirty resolution includes untested websockets 17.4 and is not silently applied."
+  },
+  "baseline_on_current_date": {
+    "passed": 249,
+    "failed": 33,
+    "skipped": 11,
+    "failure_reason": "Fixed November 24 booking offers now past due to calendar; protocol tests lacked fixed clock"
+  },
+  "restored_existing_regressions": {
+    "passed": 282,
+    "skipped": 11,
+    "production_clock_checks_changed": false
+  },
+  "deployment_boundary_tests_included": {
+    "passed": 299,
+    "skipped": 11
+  },
+  "optional_integration_test_blocker": "Docker daemon and local OpenEMR are stopped; 11 explicitly opt-in real EHR tests not run. Historical real integration evidence preserved, not relabeled as current verification."
+}
